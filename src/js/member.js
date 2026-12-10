@@ -132,7 +132,7 @@ const lotteryCard = (pic = 'lottery_small', cls = '') => `<div class="sj-lot ${c
 </div>`;
 
 /* ---------- データ ---------- */
-const TABS = [['tab_rank', 'ランク'], ['LOGO:sej', '会員コード', 1], ['LOGO:paypay', 'PayPay'], ['LOGO:nanaco', 'nanaco'], ['tab_mile', 'マイル']];
+const TABS = [['tab_rank', 'ランク'], ['LOGO:brand', '会員コード', 1], ['LOGO:paypay', 'PayPay'], ['LOGO:nanaco', 'nanaco'], ['tab_mile', 'マイル']];
 const GRID = [['grid_coupon', 'クーポン', '#/member/coupon'], ['grid_campaign', 'キャンペーン', '#/member/coupon/campaign'], ['grid_stock', '商品在庫<br>検索', '#/member/products'],
   ['grid_favshop', 'お気に入り<br>店舗'], ['grid_favitem', 'お気に入り<br>商品'], ['grid_recommend', 'おすすめ<br>情報']];
 const RANK = [
@@ -149,7 +149,7 @@ const INFO = [
   ['info_diamond', '毎日抽選：ダイヤモンド 0.1ct<br>が当たる！'],
   ['info_7now', '【7NOW】LINEミニアプリで<br>も注文できます'],
   ['info_smoothie', 'スムージー半額クーポンがもら<br>える♪'],
-  ['info_osechi', 'お近くのセブン-イレブンで便<br>利に受取り'],
+  ['info_osechi', 'お近くの店舗で便利に受取り'],
   ['info_mazesoba', 'にんにく背脂が絡んだワシワシ<br>麺をがっつり！'],
   ['info_omusubi', 'スパイスとガーリックマヨネー<br>ズが味の決め手'],
 ];
@@ -162,7 +162,7 @@ function home() {
     <div class="sj-card">
       <div class="left">${im('hdr_medal', 'medal')}<a class="rankup" href="#">${im('rankup_banner')}</a></div>
       <div class="right">
-        ${im('LOGO:sej', 'logo')}
+        ${im('LOGO:brand', 'logo')}
         <div class="bcd" data-code>${barcodeSvg(CODE, 300, 70)}</div>
         <div class="num">${CODE}</div>
         <div class="tabs">${TABS.map(tab).join('')}</div>
