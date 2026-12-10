@@ -2,8 +2,10 @@
 .spark{display:inline-block;width:13px;height:13px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);margin-right:5px;flex:0 0 auto}
 #aifab{position:fixed;left:max(14px,calc(50vw - 195px + 14px));bottom:calc(96px + env(safe-area-inset-bottom));z-index:35;background:#0ab136;color:#fff;border-radius:18px;padding:8px 13px 8px 11px;font-weight:700;font-size:12.5px;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.22);display:flex;align-items:center}
 #aifab[hidden],.aidock[hidden]{display:none}
-body:has(.sj.dopen) #aifab,body:has(#codemodal:not([hidden])) #aifab{display:none}
-.aidock{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:390px;z-index:70;background:#fff;display:flex;flex-direction:column;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+/* メニューや会員コードを開いている間はボタンもチャットも隠す(チャットがメニューや × ボタンの上に重ならないように) */
+body:has(.sj.dopen) #aifab,body:has(#codemodal:not([hidden])) #aifab,
+body:has(.sj.dopen) .aidock,body:has(#codemodal:not([hidden])) .aidock{display:none}
+.aidock{position:fixed;left:0;right:0;margin:0 auto;width:100%;max-width:390px;z-index:70;background:#fff;display:flex;flex-direction:column;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
 .aidock--half{bottom:0;height:56dvh;border-radius:14px 14px 0 0}
 .aidock--full{top:0;bottom:0;height:100dvh}
 .aidock__head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#0ab136;color:#fff;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;font-size:13px}

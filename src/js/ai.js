@@ -35,6 +35,7 @@ const GREETING = {
 const SUGGESTIONS = ['いま見ている画面を説明して', '使えるクーポンは？', '会員コードの使い方', '会員登録のやり方', 'おすすめの新商品は？'];
 
 let messages = load(), busy = false, sending = false, root = null;
+let apiDown = false; /* 一度つながらなかったら、このページを開いている間はサーバに問い合わせない(静的ホスティングでは毎回失敗するため) */
 function load() { try { const v = JSON.parse(sessionStorage.getItem(STORE_KEY)); if (Array.isArray(v) && v.length) return v; } catch { /* noop */ } return [GREETING]; }
 function save() { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(messages.slice(-40))); } catch { /* noop */ } }
 
@@ -43,7 +44,7 @@ export function chatNode() {
   root = document.createElement('div'); root.className = 'aichat';
   root.innerHTML = `<div class="aichat__log" id="aiLog" role="log" aria-live="polite"></div>
     <div class="aichat__sugg" id="aiSugg">${SUGGESTIONS.map(s => `<button class="chipbtn" type="button" data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-    <form class="aichat__form" id="aiForm"><textarea class="aichat__input" id="aiInput" rows="1" placeholder="クーポン・商品・アプリの使い方を聞く" enterkeyhint="send"></textarea>
+    <form class="aichat__form" id="aiForm"><textarea class="aichat__input" id="aiInput" rows="1" placeholder="アプリのことを質問する" enterkeyhint="send"></textarea>
     <button class="aichat__send" type="submit" aria-label="送信"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3.4 20.6 21 12 3.4 3.4l-.02 6.7L16 12 3.38 13.9l.02 6.7Z" fill="currentColor"/></svg></button></form>
     <p class="aichat__legal">応答は生成AIによるものです。内容は画面の表示もあわせてご確認ください。</p>`;
   bind(root); render(); return root;
@@ -76,7 +77,7 @@ async function send(text) {
   sending = true; messages.push({ role: 'user', content: text }); busy = true; render(); scrollToEnd();
   const t0 = Date.now();
   let reply, offline = false;
-  try { reply = await callApi(); } catch { reply = offlineAnswer(text); offline = true; }
+  try { if (apiDown) throw new Error('offline'); reply = await callApi(); } catch { apiDown = true; reply = offlineAnswer(text); offline = true; }
   if (offline) await sleep(Math.max(0, 650 - (Date.now() - t0))); /* 簡易応答でも「考えている」間を少し見せる */
   messages.push({ role: 'assistant', content: reply, offline });
   busy = false; sending = false; save(); render(); scrollToEnd();
@@ -92,24 +93,26 @@ async function callApi() {
   } finally { clearTimeout(timer); }
 }
 
-/* オフライン応答(サーバが無い・通信できないときのルールベース) */
+/* オフライン応答(サーバが無い・通信できないときのルールベース)。
+   広すぎる言葉(「どこ」「登録」など)で別の話題に吸われないよう、具体的な話題から先に判定する */
+const DEMO_NOTE = '※このデモでは、その先の画面は省略しています(押すとホームに戻ります)。';
 function offlineAnswer(q) {
   const has = (...w) => w.some(x => q.includes(x));
   const D = DATA, cp = D.クーポン[0], lot = D.抽選ゲーム[0];
-  if (has('この画面', 'いま見', '今見', '画面を説明', '今の画面', 'どこ')) {
+  if (has('この画面', 'いま見', '今見', '画面を説明', '今の画面', 'ここはどこ', '何の画面')) {
     const s = screenInfo();
     return `いま開いているのは**${s.画面名}**です。\n表示内容の一部：${s.画面に表示されている文字.slice(0, 150)}…\n画面の使い方や、気になるところを続けて聞いてください。`;
   }
-  if (has('会員登録', '登録', '新規', 'カード読', '読み取')) return '会員登録は、左上のメニュー(≡)から「**会員登録**」を開きます。\n- カメラが起動するので、お手持ちの会員カードのバーコードを枠内に合わせます\n- 読み取ったカード番号をもとに、お客様情報の入力欄が自動で入力されます\n- 内容を確認して「**登録する**」を押すと完了です';
-  if (has('会員コード', 'バーコード', 'レジ', '提示', 'スキャン')) return `会員コードは、画面下中央の「**会員コード**」ボタンか、ホームのカードのバーコードをタップすると大きく表示されます。\nお会計の前に店員さんに見せて、スキャンしてもらってください。\n- 会員コード：${D.会員コード}\n- 精算が終わってからのスキャンは無効です`;
-  if (has('抽選', 'ダイヤ', 'ゲーム')) return `いま参加できる抽選は**${lot.内容}**です(${lot.期限})。\nホームの「抽選ゲーム・特典選択など」か、クーポン･抽選 ＞ キャンペーンの「抽選に参加する」から参加できます。`;
-  if (has('キャンペーン')) return `開催中のキャンペーンは**${D.開催中のキャンペーン件数}件**あります。期限の近いものから：\n${D.開催中のキャンペーン_主なもの.map(c => `- ${c.内容}(${c.期限})`).join('\n')}\nクーポン･抽選 ＞ キャンペーンで全件を見られます。`;
-  if (has('クーポン', '割引', '値引', 'お得')) return `いま使えるクーポンは**1件**です。\n- ${cp.内容}\n- 有効期限：**${cp.有効期限}**\n${cp.使い方}してください。`;
-  if (has('新商品', 'おすすめ', '新しい')) return `今週のおすすめ新商品です。\n${D.おすすめ新商品.map(p => `- ${p.商品}：${p.価格}`).join('\n')}\nホームの「おすすめ新商品」や、下の「在庫検索」から詳しく見られます。`;
+  if (has('PayPay', 'nanaco', '支払', '決済', 'Apple Pay', 'ペイペイ', 'ナナコ')) return `PayPay・nanaco・Apple Pay などの支払い方法は、ホーム右下の「**決済を登録**」や、左上のメニュー(≡)の「各種サービス」から設定します。\n${DEMO_NOTE}`;
+  if (has('会員登録', '新規', 'カード読', '読み取', '登録のやり方', '登録の仕方', '会員になる')) return '会員登録は、左上のメニュー(≡)から「**会員登録**」を開きます。\n- カメラが起動するので、お手持ちの会員カードのバーコードを枠内に合わせます\n- 読み取ったカード番号をもとに、お客様情報の入力欄が自動で入力されます\n- 内容を確認して「**登録する**」を押すと完了です';
+  if (has('抽選', 'ダイヤ', 'ゲーム')) return `いま参加できる抽選は**${lot.内容}**です(${lot.期限})。\nホームの「抽選ゲーム・特典選択など」か、クーポン･抽選 ＞ キャンペーンの「抽選に参加する」から参加します。\n${DEMO_NOTE}`;
+  if (has('キャンペーン')) return `開催中のキャンペーンは**${D.開催中のキャンペーン件数}件**あります。期限の近いものから：\n${D.開催中のキャンペーン_主なもの.map(c => `- ${c.内容}(${c.期限})`).join('\n')}\nクーポン･抽選 ＞ キャンペーンで一覧を見られます。`;
+  if (has('クーポン', '割引', '値引', 'お得')) return `いま使えるクーポンは**1件**です。\n- ${cp.内容}\n- 有効期限：**${cp.有効期限}**\n${cp.使い方}します。\n${DEMO_NOTE}`;
+  if (has('会員コード', 'バーコード', 'レジ', '提示', 'スキャン')) return `会員コードは、画面下中央の「**会員コード**」ボタンか、ホームのカードのバーコードをタップすると大きく表示されます。\nお会計の前に店員さんに見せて、スキャンしてもらってください。\n- 会員コード：${D.会員コード}(サンプル)\n- 精算が終わってからのスキャンは無効です`;
+  if (has('新商品', 'おすすめ', '新しい')) return `今週のおすすめ新商品です。\n${D.おすすめ新商品.map(p => `- ${p.商品}：${p.価格}`).join('\n')}\nホームの「おすすめ新商品」や、画面下の「在庫検索」で一覧を見られます。`;
   if (has('ランキング', '売れ筋', '人気')) return `売れ筋ランキング(惣菜・サラダ)です。\n${D.売れ筋ランキング_惣菜サラダ.map(p => `- ${p.順位}位 ${p.商品}：${p.価格}`).join('\n')}`;
-  if (has('在庫', '店舗', 'お店', '近く')) return `下のメニューの「**在庫検索**」から、商品ごとに「在庫のある店舗を探す」を押すと、近くの店舗の在庫を確認できます。\nいまの地域は${D.商品在庫検索の地域}です(「変更する」で切り替え)。`;
-  if (has('PayPay', 'nanaco', '支払', '決済', 'Apple Pay')) return '会員コードのカードを左右に切り替えると、PayPay や nanaco の画面に移れます。\n右下の「**決済を登録**」や、メニューの「各種サービス」から支払い方法の設定ができます。';
-  if (has('ランク', 'マイル', 'ポイント', 'Vポイント', 'V ポイント')) return 'ホームのカード左側のメダルが現在のランクです。今月は「**買うほどランクアップチャレンジ**」を開催中で、マイページから進み具合を確認できます。\nV ポイントの利用設定は、メニューの「各種サービス」からできます。';
+  if (has('在庫', '店舗', 'お店', '近く', 'どこ')) return `画面下の「**在庫検索**」で商品を選び、「在庫のある店舗を探す」を押すと、近くの店舗の在庫を調べられます。いまの地域は${D.商品在庫検索の地域}です。\n${DEMO_NOTE}`;
+  if (has('ランク', 'マイル', 'ポイント', 'メダル')) return `ホームのカード左側のメダルが現在のランクです。今月は「**買うほどランクアップチャレンジ**」を開催中で、マイページにも案内があります。\nV ポイントの利用設定は、左上のメニュー(≡)の「各種サービス」から行います。\n${DEMO_NOTE}`;
   if (has('メニュー', '使い方', 'できること', 'ヘルプ', '何ができ')) return 'このアプリでできることです。\n- **会員コード**：レジで提示してポイント・特典を受け取る\n- **クーポン･抽選**：クーポンの利用、抽選ゲーム、キャンペーン\n- **在庫検索**：新商品のチェックと在庫のある店舗探し\n- **マイページ**：利用履歴、ランクアップチャレンジ、LINE とID連携\n- **会員登録**：左上のメニューから、会員カードを読み取って登録';
   return 'ご質問ありがとうございます。いまは簡易応答でお答えしています。\n次のような質問にはすぐお答えできます：\n- 「使えるクーポンは？」\n- 「会員コードの使い方」\n- 「会員登録のやり方」\n- 「おすすめの新商品は？」\n- 「いま見ている画面を説明して」';
 }

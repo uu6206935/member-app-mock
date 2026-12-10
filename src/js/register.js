@@ -10,7 +10,7 @@ import { CODE as MEMBER_CODE } from './member.js';
 const IMG = 'src/img/reg/';
 const CARD_NO = '1 234567 111111';     /* 写真のバーコードの下に印字されている番号 */
 /* 写真(切り出し後 338x452px)上の位置。読み取り枠と、バーコードのシール部分の四隅 */
-const CAM = { w: 338, h: 452, win: [49, 106, 288, 345], bar: [[101, 230], [237, 204], [240, 253], [107, 271]] };
+const CAM = { w: 338, h: 452, win: [49, 106, 289, 346], bar: [[100, 229], [237, 203], [239, 245], [106, 272]] };
 const P = { sei: '山田', mei: '花子', seiK: 'ヤマダ', meiK: 'ハナコ', y: '1998', m: '4', d: '2', sex: 'f', tel: '090-1234-5678', mail: 'hanako.yamada@example.com', zip: '100-0005', pref: '東京都', city: '千代田区丸の内', addr: '1-2-3 サンプルマンション101' };
 const PREFS = '北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
 
@@ -43,8 +43,8 @@ function mount(el) {
 /* ---------- ① バーコード読み取り ---------- */
 async function scanPhase(root, wait) {
   const [x0, y0, x1, y1] = CAM.win, pc = (v, t) => `${(v / t * 100).toFixed(3)}%`;
-  const corners = (() => { /* 読み取り枠の四隅。写真の白い枠(太さ4px・腕の長さ40px)にぴったり重ねる */
-    const L = 40, c = 2, d = [];
+  const corners = (() => { /* 読み取り枠の四隅。写真の白い枠(太さ約5px・腕の長さ約41px)を太さ6の緑で覆い隠す */
+    const L = 41, c = 2.5, d = [];
     for (const [x, y, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) d.push(`M${x + sx * c} ${y + sy * L}V${y + sy * c}H${x + sx * L}`);
     return d.join('');
   })();
@@ -73,7 +73,8 @@ async function scanPhase(root, wait) {
   root.querySelector('#rg-hint').textContent = '読み取り中…';
   await wait(1900);
   cam.classList.remove('scanning'); cam.classList.add('hit');  /* 検出:枠とバーコードが緑に */
-  beep(); try { navigator.vibrate && navigator.vibrate(60); } catch { /* noop */ }
+  /* 音と振動は、画面をタップしたあと(ブラウザが許可する状態)のときだけ */
+  if (!navigator.userActivation || navigator.userActivation.hasBeenActive) { beep(); try { navigator.vibrate && navigator.vibrate(60); } catch { /* noop */ } }
   root.classList.add('done');
   await wait(1500);
 }

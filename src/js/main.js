@@ -8,7 +8,7 @@ const HOME = '#/member/home';
 
 function route() {
   const [app, ...sub] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  const r = app !== 'member' ? null : sub[0] === 'register' ? register.render(sub) : member.render(sub);
+  const r = app !== 'member' ? null : sub[0] === 'register' ? (sub.length === 1 ? register.render(sub) : null) : member.render(sub);
   if (!r) { location.replace(HOME); return; }
   const el = document.getElementById('app');
   el.innerHTML = r.html; window.scrollTo(0, 0);

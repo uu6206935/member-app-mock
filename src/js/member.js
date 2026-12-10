@@ -297,6 +297,7 @@ function mypage() {
 /* 作り込んだ画面だけを返す。それ以外は null(main.js がホームへ戻す) */
 export function render(sub) {
   const [screen, tab] = sub;
+  if (sub.length > 2) return null;
   if (screen === 'home' && !tab) return home();
   if (screen === 'coupon' && (!tab || tab === 'campaign')) return coupon(sub);
   if (screen === 'products' && !tab) return products();
