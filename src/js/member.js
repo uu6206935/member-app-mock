@@ -174,10 +174,11 @@ const INFO = [
 
 /* ---------- お買い物タイプ診断の入口(任意。×で閉じると30日は出さない) ---------- */
 const tvars = k => `--tc:${P.TYPES[k].color}`;
-const sparkSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.3 6.2 6.2 2.3-6.2 2.3L12 19.5l-2.3-6.2L3.5 11l6.2-2.3z"/></svg>';
+/* 診断の目印はアプリのロゴ(会員コードのロゴと同じ) */
+const brandLogo = '<img class="lg" src="src/img/logos/brand_icon.png" alt="" draggable="false">';
 function typeLine(st) {
   if (P.inviteVisible(st)) {
-    return `<div class="sv-invite"><span class="ic">${sparkSvg}</span><div class="tx"><b>お買い物タイプ診断</b><p>任意・6問。答えると、あなた向けの30円引きクーポンが2枚増えます</p></div><a class="go" href="#/member/survey">答える</a><button type="button" class="x" data-act="sv-dismiss" aria-label="案内を閉じる">${ic.close}</button></div>`;
+    return `<div class="sv-invite"><span class="ic">${brandLogo}</span><div class="tx"><b>お買い物タイプ診断</b><p>任意・6問。答えると、あなた向けの30円引きクーポンが2枚増えます</p></div><a class="go" href="#/member/survey">答える</a><button type="button" class="x" data-act="sv-dismiss" aria-label="案内を閉じる">${ic.close}</button></div>`;
   }
   if (P.active(st)) {
     return `<a class="sv-chip" href="#/member/survey" data-ai-private style="${tvars(st.type)}"><span class="t"><b>${P.TYPES[st.type].name}</b>のあなた向けクーポンがあります</span><span class="go">タイプを見る</span></a>`;
@@ -323,7 +324,7 @@ function products() {
 function myType() {
   const st = P.load();
   if (!st.type) {
-    return `<a class="sj-ban survey" href="#/member/survey"><div><h3><span class="ic">${sparkSvg}</span>お買い物タイプ診断</h3><p>任意の6問・約1分。答えると<br>あなた向けクーポンが2枚増えます</p></div>${P.icon('new', 'art')}</a>`;
+    return `<a class="sj-ban survey" href="#/member/survey"><div><h3><span class="ic">${brandLogo}</span>お買い物タイプ診断</h3><p>任意の6問・約1分。答えると<br>あなた向けクーポンが2枚増えます</p></div>${P.icon('new', 'art')}</a>`;
   }
   const t = P.TYPES[st.type], how = { answer: '回答から判定', pick: 'ご自分で選択', demo: 'デモ用に指定' }[st.how] || '';
   return `<section class="sv-my" data-ai-private style="${tvars(st.type)}">

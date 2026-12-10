@@ -13,7 +13,6 @@ const ic = {
   close: S('<path d="M6 6l12 12M18 6L6 18"/>'),
   back: S('<path d="M15 5l-7 7 7 7"/>'),
   check: S('<path d="M5 12.5l4.2 4.2L19 7"/>'),
-  spark: S('<path d="M12 2.5l2.3 6.2 6.2 2.3-6.2 2.3L12 19.5l-2.3-6.2L3.5 11l6.2-2.3z"/>'),
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 class Stop extends Error {}
@@ -51,7 +50,7 @@ function mount(root, start, prev, last) {
     const s = P.load();
     show(`${hdr('お買い物タイプ診断')}
     <div class="sv-body">
-      <div class="sv-hero"><span class="sv-mark">${ic.spark}</span><span class="sv-opt">回答は任意です</span>
+      <div class="sv-hero"><span class="sv-mark"><img src="src/img/logos/brand_icon.png" alt="" draggable="false"></span><span class="sv-opt">回答は任意です</span>
         <h2>6問・約1分</h2><p>お買い物のスタイルについての質問に答えると、あなたのタイプに合うクーポンが届きます。</p></div>
       <ul class="sv-get">
         <li><b>30円引きクーポン 2枚</b><span>どのタイプでも同じ枚数・同じ値引き額です</span></li>
