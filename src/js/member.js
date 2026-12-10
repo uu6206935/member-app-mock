@@ -74,8 +74,8 @@ function drawer() {
     ['menu_stock', '商品在庫検索', '#/member/products'], ['menu_recommend', 'おすすめ情報'], ['menu_shop', '店舗検索'], ['menu_line', 'ID連携']];
   const guide = [['li_gear', 'アプリ各種設定'], ['li_guide', 'アプリの使い方ガイド'], ['li_question', 'よくある質問']];
   /* 和欧間は実機と同じく四分アキ(U+2005)を入れる */
-  const svc = [['li_vpoint', 'V ポイントの利用設定をする'], ['li_paypay', 'PayPay で支払う'], ['li_doc', 'PayPay のサービスについて'], ['li_nanaco', 'Apple Pay の nanaco で支払う'],
-    ['li_doc', 'Apple Pay の nanaco について'], ['li_people', 'お友達紹介キャンペーン'], ['li_cat', '宅急便をスマホで送る']];
+  const svc = [['li_vpoint', 'V ポイントの利用設定をする'], ['li_paypay', 'PayPay で支払う'], ['li_doc', 'PayPay のサービスについて'], ['li_emoney', 'Apple Pay の電子マネーで支払う'],
+    ['li_doc', 'Apple Pay の電子マネーについて'], ['li_people', 'お友達紹介キャンペーン'], ['li_cat', '宅急便をスマホで送る']];
   const row = ([n, t]) => `<a class="mrow" href="#"><span class="ri">${im(n)}</span><span class="t">${t}</span>${ic.disc}</a>`;
   return `<aside class="sj-drawer" aria-label="メニュー">
     <div class="tiles">${tiles.map(([n, t, h]) => `<a class="mtile" href="${h || '#'}" data-close>${im(n, 'tic')}<span>${t}</span></a>`).join('')}</div>
@@ -132,13 +132,13 @@ const lotteryCard = (pic = 'lottery_small', cls = '') => `<div class="sj-lot ${c
 </div>`;
 
 /* ---------- データ ---------- */
-const TABS = [['tab_rank', 'ランク'], ['LOGO:brand', '会員コード', 1], ['LOGO:paypay', 'PayPay'], ['LOGO:nanaco', 'nanaco'], ['tab_mile', 'マイル']];
+const TABS = [['tab_rank', 'ランク'], ['LOGO:brand', '会員コード', 1], ['LOGO:paypay', 'PayPay'], ['LOGO:emoney', '電子マネー'], ['tab_mile', 'マイル']];
 const GRID = [['grid_coupon', 'クーポン', '#/member/coupon'], ['grid_campaign', 'キャンペーン', '#/member/coupon/campaign'], ['grid_stock', '商品在庫<br>検索', '#/member/products'],
   ['grid_favshop', 'お気に入り<br>店舗'], ['grid_favitem', 'お気に入り<br>商品'], ['grid_recommend', 'おすすめ<br>情報']];
 const RANK = [
   ['rank1', 'badge1', 'ブロッコリーチキンエッグ', '357円 (税込 385.56円)'],
-  ['rank2', 'badge2', '７プレミアム味付き半熟ゆでたまご１個入', '98円 (税込 105.84円)'],
-  ['new3', 'badge3', '７プレミアム', '178円 (税込 192.24円)'],
+  ['rank2', 'badge2', '味付き半熟ゆでたまご', '98円 (税込 105.84円)'],
+  ['new3', 'badge3', 'ポテトサラダ', '178円 (税込 192.24円)'],
 ];
 const NEWP = [
   ['new1', '味付海苔おにぎり　海老<br>マヨネーズ', '220円 (税込 237.60円)'],
@@ -147,7 +147,7 @@ const NEWP = [
 ];
 const INFO = [
   ['info_diamond', '毎日抽選：ダイヤモンド 0.1ct<br>が当たる！'],
-  ['info_7now', '【7NOW】LINEミニアプリで<br>も注文できます'],
+  ['info_lineorder', '【予約】LINEミニアプリで<br>も注文できます'],
   ['info_smoothie', 'スムージー半額クーポンがもら<br>える♪'],
   ['info_osechi', 'お近くの店舗で便利に受取り'],
   ['info_mazesoba', 'にんにく背脂が絡んだワシワシ<br>麺をがっつり！'],

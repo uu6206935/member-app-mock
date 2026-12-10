@@ -282,7 +282,6 @@ body.sj-app #app{max-width:390px;background:#ffffff}
 .sj-card .tabs a{flex:0 0 46px;font-size:8px}
 .sj-card .tabs .ti{margin-top:3px}
 .sj-card .tabs a:first-child .ti{height:26.5px;margin-top:0}
-.sj-card .tabs a:nth-child(4) .ti{height:24px;margin-top:2px}
 .sj-card .tabs span{margin-top:2.5px}
 .sj-card .tabs i{width:36px;height:4px;border-radius:2px;background:#eeeeee;margin-top:3px}
 .sj-card .tabs a.on i{background:#0eb037}
