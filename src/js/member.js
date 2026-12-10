@@ -1,5 +1,7 @@
 /* member.js — コンビニアプリ(会員証)の再現。実機スクリーンショットのレイアウト・画像に合わせて組んでいる。
    画像はすべて実機(@3x)からの切り出しなので srcset の 3x 指定で原寸表示になる */
+import * as P from './persona.js';
+
 /* 会員コードは架空のサンプル番号(実在の会員番号は使わない) */
 export const CODE = '1234 5678 9012 345 678';
 const SRC = n => (n.startsWith('LOGO:') ? `src/img/logos/${n.slice(5)}.png` : `src/img/sej/${n}.png`);
@@ -107,6 +109,22 @@ function mountShell(el) {
   el.querySelectorAll('[data-menu]').forEach(b => { b.onclick = open; });
   el.querySelectorAll('[data-close]').forEach(b => { b.addEventListener('click', close); });
   el.querySelectorAll('[data-dismiss]').forEach(b => { b.onclick = () => { b.closest('.sj-notice').hidden = true; }; });
+  /* お買い物タイプ診断の操作(案内カードを閉じる・タイプ別クーポンのオン/オフ・回答の削除)。変えたら画面を作り直す */
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    e.preventDefault();
+    const act = b.dataset.act;
+    /* 案内カードを閉じるときは、画面を作り直さずにカードだけ外す(閉じたほかのお知らせが戻らないように) */
+    if (act === 'sv-dismiss') { P.dismiss(); b.closest('.sv-invite')?.remove(); return; }
+    if (act === 'sv-off') P.setOff(!P.load().off);
+    else if (act === 'sv-reset') {
+      if (!window.confirm('回答とお買い物タイプを削除します。タイプ別クーポンはなくなります(今までのクーポンはそのまま使えます)。よろしいですか？')) return;
+      P.reset();
+    } else return;
+    const y = window.scrollY;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    window.scrollTo(0, y);
+  });
   /* 作り込んでいない画面(href="#" のリンク・data-home のボタン)はホームを表示する。
      すでにホームにいるときは、メニューやモーダルを閉じて先頭に戻す */
   root.addEventListener('click', e => {
@@ -154,8 +172,22 @@ const INFO = [
   ['info_omusubi', 'スパイスとガーリックマヨネー<br>ズが味の決め手'],
 ];
 
+/* ---------- お買い物タイプ診断の入口(任意。×で閉じると30日は出さない) ---------- */
+const tvars = k => `--tc:${P.TYPES[k].color}`;
+const sparkSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.3 6.2 6.2 2.3-6.2 2.3L12 19.5l-2.3-6.2L3.5 11l6.2-2.3z"/></svg>';
+function typeLine(st) {
+  if (P.inviteVisible(st)) {
+    return `<div class="sv-invite"><span class="ic">${sparkSvg}</span><div class="tx"><b>お買い物タイプ診断</b><p>任意・6問。答えると、あなた向けの30円引きクーポンが2枚増えます</p></div><a class="go" href="#/member/survey">答える</a><button type="button" class="x" data-act="sv-dismiss" aria-label="案内を閉じる">${ic.close}</button></div>`;
+  }
+  if (P.active(st)) {
+    return `<a class="sv-chip" href="#/member/survey" data-ai-private style="${tvars(st.type)}"><span class="t"><b>${P.TYPES[st.type].name}</b>のあなた向けクーポンがあります</span><span class="go">タイプを見る</span></a>`;
+  }
+  return '';
+}
+
 /* ---------- ホーム ---------- */
 function home() {
+  const st = P.load(), mine = P.myCoupons(st);
   const tab = ([n, label, on]) => `<a class="${on ? 'on' : ''}" ${on ? 'data-code' : 'href="#"'}>${im(n, 'ti')}<span>${label}</span><i></i></a>`;
   const flow = `
   <div class="sj-hero">
@@ -177,9 +209,11 @@ function home() {
 
   <section class="sj-sec bt" id="sec-coupon">
     <h2 class="sj-h">あなたへのおすすめクーポン</h2>
-    <p class="sj-cnt r"><em>1件</em>のクーポンを保有しています</p>
-    <div class="sj-cprow">
+    <p class="sj-cnt r"><em>${1 + mine.length}件</em>のクーポンを保有しています</p>
+    ${typeLine(st)}
+    <div class="sj-cprow${mine.length ? ' multi' : ''}">
       <a class="cp" href="#/member/coupon">${im('coupon_tag', 'tag')}${im('coupon_puree', 'cpbn')}</a>
+      ${mine.map(c => `<a class="cp mine" href="#/member/coupon" data-ai-private style="${tvars(c.type)}"><span class="sv-tag">あなた向け</span>${P.couponHtml(c, 'sm')}</a>`).join('')}
       <a class="sj-circ" href="#/member/coupon">${ic.chevR}</a>
     </div>
     <a class="sj-more" href="#/member/coupon">すべてを見る</a>
@@ -217,15 +251,26 @@ function home() {
 const CAMP = [
   ['2026', '12/13', '対象の日清どん兵衛を買うたびに５０円引きクーポンプレゼント！'],
   ['2026', '12/14', '伊藤園 黒豆茶を買うたびに５０円引きクーポンプレゼント！'],
-  ['2026', '12/15', '対象のカゴメ 野菜生活を買うたびに３０円引きクーポンプレゼント！'],
+  ['2026', '12/15', '対象のカゴメ 野菜生活を買うたびに３０円引きクーポンプレゼント！', 'D'],
   ['2026', '12/18', '対象のアサヒ 十六茶を買うたびに５０円引きクーポンプレゼント！'],
 ];
 function coupon(sub) {
   const tab = sub[1] === 'campaign' ? 'campaign' : 'coupon';
+  const st = P.load(), mine = P.myCoupons(st);
+  const myCard = c => `<div class="sj-cpcard mine" data-ai-private style="${tvars(c.type)}">
+      <button type="button" class="x">${ic.close}</button>
+      <div class="top">${P.couponHtml(c, 'lg')}
+        <div class="side"><span class="limit mine">${P.TYPES[c.type].name}向け</span><span class="exp">${im('ic_clock_green')}有効期限</span><b>${c.limit}</b><a class="det" href="#">詳細</a></div>
+      </div>
+      <div class="use"><button type="button" class="u1" data-home>使う</button><button type="button" class="u2" data-home>まとめて使う</button></div>
+    </div>`;
+  /* キャンペーン:タイプに合うもの(いまは野菜ジュース→情報キャッチ派だけ)に「あなたにおすすめ」を付ける。並び順は変えない */
+  const camp = CAMP.map(r => ({ r, mine: P.active(st) && r[3] === st.type }));
   const couponPane = `
+    ${typeLine(st)}
     <div class="sj-notice"><span class="l">${im('ic_info')}</span><p>タップして「通知を許可」をオンにすると、クーポンやお得なキャンペーン情報のお知らせが届きます。</p><button type="button" class="x" data-dismiss aria-label="閉じる">${ic.close}</button></div>
     <div class="sj-cphead">
-      <div><b><em>1</em>件のクーポン</b><a href="#">${im('ic_help', 'help')}<u>クーポンの使い方はこちら</u></a></div>
+      <div><b><em>${1 + mine.length}</em>件のクーポン</b><a href="#">${im('ic_help', 'help')}<u>クーポンの使い方はこちら</u></a></div>
       <div class="btns"><button type="button">${im('ic_sort')}<span>新着順</span></button><button type="button">${im('ic_filter')}<span>すべて</span></button></div>
     </div>
     <div class="sj-cpcard">
@@ -235,6 +280,7 @@ function coupon(sub) {
       </div>
       <div class="use"><button type="button" class="u1" data-home>使う</button><button type="button" class="u2" data-home>まとめて使う</button></div>
     </div>
+    ${mine.map(myCard).join('')}
     <a class="sj-trash" href="#">削除・使用済み・期限切れ</a>`;
   const campPane = `
     <div class="sj-hrow tight"><h2 class="sj-h hbig">抽選ゲーム・特典選択など</h2><span class="cnt"><b>1</b>件</span></div>
@@ -242,7 +288,7 @@ function coupon(sub) {
     <a class="sj-more orange" href="#">すべて表示する</a>
     <div class="sj-band"></div>
     <div class="sj-hrow tight"><h2 class="sj-h hbig">開催中のキャンペーン</h2><span class="cnt"><b>13</b>件</span></div>
-    <div class="sj-camp">${CAMP.map(([y, d, t]) => `<div class="c">
+    <div class="sj-camp">${camp.map(({ r: [y, d, t, k], mine: m }) => `<div class="c${m ? ' mine' : ''}">${m ? '<span class="rec" data-ai-private>あなたにおすすめ</span>' : ''}
       <div class="top">${im('camp_diamond', 'pic')}<div class="dt">${im('ic_clock_green', 'clk')}<span class="y">${y}</span><span class="d">${d} <small>まで</small></span></div></div>
       <p>${t}</p><i class="pbar"></i><div class="ft"><span>あと<b>1</b>コ</span><a href="#">詳細</a></div></div>`).join('')}</div>`;
   const flow = `${innerHeader('クーポン・抽選')}
@@ -273,6 +319,22 @@ function products() {
 }
 
 /* ---------- マイページ ---------- */
+/* お買い物タイプ:未回答なら診断への案内、回答済みならタイプの確認・やり直し・オフ・削除 */
+function myType() {
+  const st = P.load();
+  if (!st.type) {
+    return `<a class="sj-ban survey" href="#/member/survey"><div><h3><span class="ic">${sparkSvg}</span>お買い物タイプ診断</h3><p>任意の6問・約1分。答えると<br>あなた向けクーポンが2枚増えます</p></div>${P.icon('new', 'art')}</a>`;
+  }
+  const t = P.TYPES[st.type], how = { answer: '回答から判定', pick: 'ご自分で選択', demo: 'デモ用に指定' }[st.how] || '';
+  return `<section class="sv-my" data-ai-private style="${tvars(st.type)}">
+    <h3>お買い物タイプ</h3>
+    <div class="cur"><b>${t.name}</b><span>${st.at || ''} ${how}</span></div>
+    <div class="acts"><a href="#/member/survey">結果を見る</a><a href="#/member/survey/redo">もう一度答える</a><a href="#/member/survey/pick">自分で選ぶ</a></div>
+    <div class="tg"><span>タイプ別クーポンを受け取る</span><button type="button" class="sw" role="switch" aria-checked="${!st.off}" aria-label="タイプ別クーポンを受け取る" data-act="sv-off"></button></div>
+    <button type="button" class="del" data-act="sv-reset">回答を削除する</button>
+    <p class="note">回答はこの端末のこのブラウザの中にだけ保存しています(デモ)。削除すると、タイプ別クーポンはすぐになくなります。今までのクーポンとお礼のポイントはそのままです。</p>
+  </section>`;
+}
 function mypage() {
   const flow = `${innerHeader('マイページ', 'my')}
     <div class="sj-ibody my">
@@ -286,6 +348,7 @@ function mypage() {
         <a href="#">${im('mp_hist_pref')}<span>利用履歴（都道府県）</span></a>
         <a href="#">${im('mp_medal')}<span>１２月買うほどランクアップチャレンジ</span></a>
       </div>
+      ${myType()}
       <a class="sj-ban line" href="#"><div><h3>${im('mp_line_icon')}LINE と ID連携</h3><p>LINE と ID 連携すると、<br>おトクを見逃さない！</p></div>${im('mp_line_art', 'art')}</a>
       <div class="sj-sep"></div>
       <a class="sj-ban friend" href="#"><div><h3>${im('mp_friend_icon')}お友達紹介</h3><p>お友達を紹介して<br>特典をゲットしよう！</p></div>${im('mp_friend_art', 'art')}</a>

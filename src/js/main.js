@@ -2,17 +2,26 @@
    作り込んでいない画面・未知のURLは、すべて会員証アプリのホームに戻す */
 import * as member from './member.js';
 import * as register from './register.js';
+import * as survey from './survey.js';
 import { chatNode, clearChat, scrollToEnd } from './ai.js';
 
 const HOME = '#/member/home';
+/* 診断の「閉じる」「あとで」で戻る先(最後に開いた会員証アプリの画面。会員登録と診断は除く) */
+let prev = HOME;
+let last = null; /* 直前に表示した URL */
 
 function route() {
   const [app, ...sub] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  const r = app !== 'member' ? null : sub[0] === 'register' ? (sub.length === 1 ? register.render(sub) : null) : member.render(sub);
+  const r = app !== 'member' ? null
+    : sub[0] === 'register' ? (sub.length === 1 ? register.render(sub) : null)
+      : sub[0] === 'survey' ? survey.render(sub, prev, last)
+        : member.render(sub);
   if (!r) { location.replace(HOME); return; }
   const el = document.getElementById('app');
   el.innerHTML = r.html; window.scrollTo(0, 0);
   r.mount && r.mount(el);
+  if (sub[0] !== 'register' && sub[0] !== 'survey') prev = sub[0] === 'menu' ? HOME : location.hash;
+  last = location.hash;
 }
 window.addEventListener('hashchange', route);
 route();

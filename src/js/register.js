@@ -2,10 +2,11 @@
    左上メニューの「会員登録」から開く。
    ① カメラで会員カードのバーコードを読み取る(カメラは使わず、写真 src/img/reg/scan_camera.jpg で再現)
    ② 読み取ったカード番号をもとに、会員登録フォームを自動入力する
-   ③ 「登録する」を押すと登録完了画面 → ホームへ
+   ③ 「登録する」を押すと登録完了画面 → ホームへ(未回答なら、任意のお買い物タイプ診断も案内する)
    画面を離れたら(要素が外れたら)演出はその場で止める。 */
 
 import { CODE as MEMBER_CODE } from './member.js';
+import { answered } from './persona.js';
 
 const IMG = 'src/img/reg/';
 const CARD_NO = '1 234567 111111';     /* 写真のバーコードの下に印字されている番号 */
@@ -174,7 +175,10 @@ function donePhase(root) {
       <h2>会員登録が完了しました</h2>
       <p><b>${name.replace(/[<>&"]/g, '')}</b> 様<br>ご登録ありがとうございます。</p>
       <div class="code"><span>あなたの会員コード</span><b>${MEMBER_CODE}</b><small>ホーム画面や画面下の「会員コード」からいつでも表示できます</small></div>
-      <a class="rg-home" href="#/member/home">ホームへ</a>
+      ${answered() ? '<button type="button" class="rg-home" data-go="#/member/home">ホームへ</button>' : `<div class="rg-sv"><b>最後に1分だけ(任意)</b><p>お買い物のスタイルについて6問お聞きします。答えると、あなた向けの30円引きクーポンが2枚届きます。答えなくても登録はこれで完了です。</p>
+        <button type="button" class="rg-home" data-go="#/member/survey">答える(6問・約1分)</button><button type="button" class="rg-skip" data-go="#/member/home">スキップしてホームへ</button></div>`}
     </div>`;
+  /* 登録画面の履歴を置き換えて進む(戻るでカード読み取りの演出が最初から流れないように) */
+  root.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => location.replace(b.dataset.go); });
   window.scrollTo(0, 0);
 }

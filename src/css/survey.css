@@ -1,0 +1,169 @@
+/* survey.css — お買い物タイプ診断(任意の6問アンケート)と、タイプ別クーポン・入口の部品 */
+
+/* ---------- 診断の画面(全画面。下のナビと AI chat は出さない) ---------- */
+.sv{background:#f2f4f6;color:#222222;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;-webkit-font-smoothing:antialiased}
+.sv svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body:has(.sv) #aifab,body:has(.sv) .aidock{display:none!important}
+.sv-hdr{position:sticky;top:0;z-index:10;background:#ffffff;display:flex;align-items:center;justify-content:space-between;height:calc(var(--sb) + env(safe-area-inset-top) + 54px);padding:calc(var(--sb) + env(safe-area-inset-top)) 10px 0;border-bottom:1px solid #e8e8e8}
+.sv-hdr h1{margin:0;font-size:16px;font-weight:700}
+.sv-hdr .ib{width:44px;height:44px;display:grid;place-items:center;color:#0ab136;border-radius:50%}
+.sv-hdr .ib svg{width:23px;height:23px;stroke-width:2.2}
+.sv-body{flex:1;padding:16px 16px 20px}
+.sv-foot{position:sticky;bottom:0;display:flex;flex-direction:column;gap:9px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(242,244,246,0),#f2f4f6 22%)}
+.sv-foot.row,.sv-foot .row{flex-direction:row;display:flex;gap:9px}
+.sv-btn{flex:1;min-height:48px;border-radius:24px;font-size:15px;font-weight:700;padding:0 12px}
+.sv-btn.main{background:#0ab136;color:#ffffff;box-shadow:0 4px 12px rgba(10,177,54,.3)}
+.sv-btn.sub{background:#ffffff;color:#08802b;border:1.5px solid #0ab136;font-size:13.5px}
+.sv-foot .row .sv-btn{font-size:13px;padding:0 6px;white-space:nowrap}
+
+/* 説明 */
+.sv-hero{position:relative;background:#ffffff;border-radius:14px;padding:20px 18px 18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sv-mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto;border-radius:50%;background:#e9f8ee;color:#0ab136}
+.sv-mark svg{width:30px;height:30px;fill:#0ab136;stroke:none}
+.sv-opt{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;color:#666666;background:#eeeeee;border-radius:10px;padding:2px 9px}
+.sv-hero h2{margin:10px 0 6px;font-size:22px}
+.sv-hero p{margin:0;font-size:13.5px;line-height:1.6;color:#444444}
+.sv-get{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.sv-get li{background:#ffffff;border-radius:12px;padding:11px 14px 11px 44px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sv-get li::before{content:"";position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#0ab136 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.sv-get b{display:block;font-size:14.5px}
+.sv-get span{display:block;font-size:11.5px;color:#777777;margin-top:1px}
+.sv-purpose{margin-top:12px;background:#ffffff;border:1px solid #dfe5e9;border-radius:12px;padding:13px 14px}
+.sv-purpose h3{margin:0 0 6px;font-size:13.5px}
+.sv-purpose p{margin:0;font-size:13px;line-height:1.6}
+.sv-purpose ul{margin:8px 0 0;padding-left:1.2em;font-size:12px;line-height:1.6;color:#555555}
+
+/* 質問 */
+.sv-prog{display:flex;align-items:center;gap:12px}
+.sv-prog span{font-size:20px;font-weight:700;color:#08802b;font-variant-numeric:tabular-nums}
+.sv-prog small{font-size:13px;color:#666666;font-weight:600}
+.sv-prog ol{flex:1;display:flex;gap:5px;list-style:none;margin:0;padding:0}
+.sv-prog li{flex:1;height:6px;border-radius:3px;background:#dcdfe3}
+.sv-prog li.ok{background:#0ab136}
+.sv-prog li.on{background:#7fd59a}
+.sv-q{margin:14px 0 4px;font-size:18px;line-height:1.5;min-height:3em}
+.sv-hint{margin:0 0 10px;font-size:12px;color:#666666}
+.sv-scale{display:grid;gap:6px}
+.sv-scale button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border-radius:12px;background:#ffffff;border:1.5px solid #e1e4e8;text-align:left;font-size:14.5px;transition:background-color .15s,border-color .15s}
+.sv-scale button.sel{border-color:#0ab136;background:#e9f8ee;font-weight:700;color:#0a7a2c}
+/* 丸の大きさがちがっても文字の左端がそろうよう、丸は幅の決まった箱に入れる */
+.sv-scale .dw{flex:0 0 22px;display:grid;place-items:center}
+.sv-scale .dot{flex:0 0 auto;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
+.sv-scale .dot.p{color:#0ab136}.sv-scale .dot.m{color:#8a96a3}.sv-scale .dot.z{color:#b8bec4;width:10px;height:10px}
+.sv-scale .d4{width:22px;height:22px}.sv-scale .d3{width:19px;height:19px}.sv-scale .d2{width:16px;height:16px}.sv-scale .d1{width:13px;height:13px}
+.sv-scale button.sel .dot{background:currentColor}
+.sv.busy .sv-scale{pointer-events:none}
+
+/* 判定中 */
+.sv-judge{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 20px;text-align:center}
+.sv-judge .spin{width:46px;height:46px;border-radius:50%;border:5px solid #c9ecd5;border-top-color:#0ab136;animation:sv-spin .8s linear infinite}
+@keyframes sv-spin{to{transform:rotate(360deg)}}
+.sv-judge b{font-size:17px}
+.sv-judge p{margin:0;font-size:12px;color:#666666}
+
+/* 結果 */
+.sv-res{background:#ffffff;border:1.5px solid #e1e4e8;border-radius:16px;padding:18px 16px 16px;text-align:center}
+.sv-res .pre,.sv-res .post{margin:0;font-size:13px;color:#555555}
+.sv-res h2{margin:4px 0 2px;font-size:26px;color:var(--tc);letter-spacing:.02em}
+.sv-res .desc{margin:10px 0 0;font-size:13.5px;line-height:1.6;text-align:left}
+.sv-res .why{margin:10px 0 0;font-size:12px;line-height:1.6;text-align:left;background:#ffffff;border:1px solid #e1e4e8;border-radius:8px;padding:8px 10px;color:#444444}
+.sv-res .why b{display:block;font-size:11px;color:var(--tc)}
+.sv-thanks{display:flex;align-items:center;gap:10px;margin-top:12px;background:#fff8e1;border:1px solid #ffe08a;border-radius:12px;padding:10px 12px}
+.sv-thanks span{width:24px;height:24px;flex:0 0 auto;border-radius:50%;background:#f5a300;color:#ffffff;display:grid;place-items:center}
+.sv-thanks span svg{width:14px;height:14px;stroke-width:3}
+.sv-thanks p{margin:0;font-size:12.5px}
+.sv-cps{margin-top:16px}
+.sv-cps h3{margin:0 0 8px;font-size:15px}
+.sv-cps h3 small{font-size:11.5px;color:#666666;font-weight:600;margin-left:4px}
+.sv-cps .list{display:grid;gap:10px;justify-items:center}
+.sv-cps .list.dim{opacity:.45}
+.sv-offnote{margin:0 0 8px;font-size:12px;color:#b45309;background:#fff4e5;border-radius:8px;padding:7px 10px}
+.sv-note{margin:8px 0 0;font-size:11.5px;color:#666666;text-align:center}
+.sv-small{margin:14px 0 0;font-size:11.5px;line-height:1.6;color:#666666}
+
+/* 自分で選ぶ */
+.sv-lead{margin:0 0 12px;font-size:13px;line-height:1.6}
+.sv-picks{display:grid;gap:10px}
+.sv-pk{display:block;text-align:left;background:#ffffff;border:1.5px solid #e1e4e8;border-radius:12px;padding:12px 14px}
+.sv-pk.cur{border-color:#0ab136;box-shadow:0 0 0 1px #0ab136 inset}
+.sv-pk b{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--tc)}
+.sv-pk b em{font-style:normal;font-size:10.5px;color:#ffffff;background:#08802b;border-radius:9px;padding:1px 8px}
+.sv-pk span{display:block;margin-top:4px;font-size:12.5px;line-height:1.55;color:#444444}
+.sv-pk small{display:block;margin-top:5px;font-size:11.5px;color:#666666}
+
+/* ---------- タイプ別クーポン(今のクーポン画像と同じ形。sm=257x114 / lg=241x107) ---------- */
+.pc{--u:1px;position:relative;flex:0 0 auto;width:calc(257 * var(--u));height:calc(114 * var(--u));background:#ffffff;border:calc(3.3 * var(--u)) solid #0a9d3a;border-bottom:0;display:grid;grid-template-columns:calc(80 * var(--u)) calc(14 * var(--u)) 1fr;grid-template-rows:1fr calc(13 * var(--u));overflow:hidden;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;color:#111111;text-align:left}
+.pc-lg{--u:.9377px}
+.pc-l{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:calc(2 * var(--u))}
+.pc-ic{width:calc(58 * var(--u))!important;height:calc(58 * var(--u))!important;stroke:none!important;fill:initial!important}
+.pc-l small{font-size:calc(6.5 * var(--u));color:#333333;margin-top:calc(3 * var(--u));white-space:nowrap}
+.pc-sep{position:relative;border-left:calc(1.2 * var(--u)) dotted #0a9d3a;margin:calc(8 * var(--u)) 0}
+.pc-sep span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font-size:calc(6.3 * var(--u));font-weight:700;letter-spacing:.12em;color:#0a9d3a;white-space:nowrap}
+.pc-r{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:calc(3 * var(--u)) calc(6 * var(--u)) 0 calc(2 * var(--u));min-width:0}
+.pc-h{max-width:100%;font-size:calc(9.6 * var(--u));line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-n{font-size:calc(11 * var(--u));line-height:1.3;margin-top:calc(2 * var(--u))}
+.pc-p{display:flex;align-items:flex-end;gap:calc(2 * var(--u));margin-top:calc(1 * var(--u))}
+.pc-p>b{font-size:calc(42 * var(--u));line-height:.95;font-weight:800;letter-spacing:-.02em;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif}
+.pc-p span{display:flex;flex-direction:column;text-align:left}
+.pc-p small{font-size:calc(5.8 * var(--u));line-height:1.25;color:#555555}
+.pc-p em{font-style:normal;font-size:calc(17 * var(--u));font-weight:800;line-height:1.1}
+.pc-ft{grid-column:1/4;background:#0a9d3a;color:#ffffff;font-size:calc(7.6 * var(--u));font-weight:700;display:grid;place-items:center;letter-spacing:.02em}
+.pc-zoom{position:absolute;right:calc(-12 * var(--u));bottom:calc(-12 * var(--u));width:calc(48 * var(--u));height:calc(48 * var(--u));border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 0 0 calc(1 * var(--u)) #e5e5e5}
+.pc-zoom::before{content:"";position:absolute;left:calc(9 * var(--u));top:calc(8 * var(--u));width:calc(15 * var(--u));height:calc(15 * var(--u));border:calc(2.5 * var(--u)) solid #333333;border-radius:50%;background:linear-gradient(#333333,#333333) center/calc(7 * var(--u)) calc(1.8 * var(--u)) no-repeat,linear-gradient(#333333,#333333) center/calc(1.8 * var(--u)) calc(7 * var(--u)) no-repeat}
+.pc-zoom::after{content:"";position:absolute;left:calc(26 * var(--u));top:calc(26 * var(--u));width:calc(8 * var(--u));height:calc(2.5 * var(--u));background:#333333;transform:rotate(45deg);transform-origin:left center}
+
+/* ---------- ホーム・クーポン画面の入口と、タイプ別クーポンの並び ---------- */
+.sv-invite{display:flex;align-items:center;gap:10px;margin:10px 17px 2px;background:#f3fbf6;border:1.5px solid #9edcb0;border-radius:12px;padding:10px 8px 10px 11px}
+.sv-invite .ic{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:#0ab136;color:#ffffff;display:grid;place-items:center}
+.sv-invite .ic svg{width:19px;height:19px;fill:#ffffff;stroke:none}
+.sv-invite .tx{flex:1;min-width:0}
+.sv-invite b{display:block;font-size:12.5px;line-height:1.35}
+.sv-invite p{margin:2px 0 0;font-size:11px;line-height:1.45;color:#555555}
+.sv-invite .go{flex:0 0 auto;height:36px;line-height:36px;padding:0 13px;border-radius:18px;background:#08802b;color:#ffffff!important;font-size:12.5px;font-weight:700}
+.sv-invite .x{position:relative;flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#dddddd;display:grid;place-items:center;padding:0;align-self:flex-start}
+.sv-invite .x::before,.sv-my .sw::before{content:"";position:absolute;inset:-11px}
+.sv-invite .x svg{width:11px;height:11px;fill:none;stroke:#ffffff;stroke-width:2.6}
+.sj-ibody .sv-invite{margin:20px 20px 0}
+.sv-chip{display:flex;align-items:center;gap:6px;min-height:44px;margin:8px 17px 0;padding:6px 10px;border-radius:10px;background:#ffffff;border:1px solid #e1e4e8;color:#333333;font-size:11.5px}
+.sv-chip .t{flex:1;min-width:0;line-height:1.45}
+.sv-chip b{color:var(--tc)}
+.sv-chip .go{flex:0 0 auto;color:#08802b;font-weight:700;font-size:11px;white-space:nowrap}
+.sj-ibody .sv-chip{margin:16px 20px 0}
+.sj-cprow.multi{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:27px;padding-right:17px;gap:14px;scrollbar-width:none}
+.sj-cprow.multi::-webkit-scrollbar{display:none}
+.sj-cprow.multi>a{scroll-snap-align:start;flex:0 0 auto}
+.sj-cprow .cp.mine .sv-tag{position:absolute;top:2px;left:14px;height:22px;line-height:22px;padding:0 10px;border-radius:11px;background:#08802b;color:#ffffff;font-size:11px;font-weight:700}
+.sj-cprow .cp.mine .sv-tag::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:#08802b;border-bottom:0}
+.sj-cpcard .limit.mine{background:#ffffff;color:var(--tc);box-shadow:0 0 0 1px #dddddd inset}
+
+/* キャンペーンの「あなたにおすすめ」 */
+.sj-camp .c.mine{border-color:#0ab136;box-shadow:0 0 0 1px #0ab136 inset;position:relative}
+.sj-camp .c.mine .rec{position:absolute;top:-9px;right:8px;background:#08802b;color:#ffffff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 8px}
+
+/* ---------- マイページ:お買い物タイプ ---------- */
+.sj-ban.survey{background:#e9f8ee;text-decoration:none}
+.sj-ban.survey h3{color:#0a9d3a}
+.sj-ban.survey h3 .ic{width:24px;height:24px;border-radius:50%;background:#0ab136;display:grid;place-items:center}
+.sj-ban.survey h3 .ic svg{width:15px;height:15px;fill:#ffffff;stroke:none}
+.sj-ban.survey .art{width:84px;height:84px;margin:0 12px 8px 0;align-self:flex-end}
+.sv-my{margin:17px 28px 0;border:1.5px solid #e1e4e8;border-radius:12px;background:#ffffff;padding:12px 14px}
+.sv-my h3{margin:0;font-size:12px;color:#555555}
+.sv-my .cur{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.sv-my .cur b{font-size:18px;color:var(--tc)}
+.sv-my .cur span{font-size:11px;color:#666666}
+.sv-my .acts{display:flex;gap:6px;margin-top:10px}
+.sv-my .acts a{flex:1;height:44px;line-height:42px;text-align:center;border:1.5px solid #0ab136;border-radius:22px;color:#08802b!important;background:#ffffff;font-size:11.5px;font-weight:700;white-space:nowrap}
+.sv-my .tg{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12.5px}
+.sv-my .sw{position:relative;flex:0 0 auto;width:46px;height:26px;border-radius:13px;background:#c9cdd2;transition:background-color .2s}
+.sv-my .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#ffffff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.sv-my .sw[aria-checked="true"]{background:#0ab136}
+.sv-my .sw[aria-checked="true"]::after{transform:translateX(20px)}
+.sv-my .del{display:inline-block;margin-top:0;padding:13px 0;font-size:12px;color:#c5221f;text-decoration:underline}
+.sv-my .note{margin:8px 0 0;font-size:10.5px;line-height:1.55;color:#666666}
+
+/* ---------- 会員登録の完了画面(任意の案内) ---------- */
+.rg-sv{margin-top:20px;width:100%;background:#ffffff;border:1.5px solid #9edcb0;border-radius:14px;padding:14px 16px;text-align:left}
+.rg-sv b{display:block;font-size:14px;color:#08802b}
+.rg-sv p{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:#444444}
+.rg-sv .rg-home{margin-top:12px}
+.rg-sv .rg-skip{display:block;width:100%;height:46px;margin-top:8px;border-radius:23px;border:1.5px solid #0ab136;color:#08802b;font-size:14.5px;font-weight:700;background:#ffffff}
