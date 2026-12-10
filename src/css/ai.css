@@ -1,0 +1,34 @@
+/* ai.css — AI chat(会員証アプリの緑に合わせた配色)。左下のボタンから半画面/全画面で開く */
+.spark{display:inline-block;width:13px;height:13px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);margin-right:5px;flex:0 0 auto}
+#aifab{position:fixed;left:max(14px,calc(50vw - 195px + 14px));bottom:calc(96px + env(safe-area-inset-bottom));z-index:35;background:#0ab136;color:#fff;border-radius:18px;padding:8px 13px 8px 11px;font-weight:700;font-size:12.5px;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.22);display:flex;align-items:center}
+#aifab[hidden],.aidock[hidden]{display:none}
+body:has(.sj.dopen) #aifab,body:has(#codemodal:not([hidden])) #aifab{display:none}
+.aidock{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:390px;z-index:70;background:#fff;display:flex;flex-direction:column;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+.aidock--half{bottom:0;height:56dvh;border-radius:14px 14px 0 0}
+.aidock--full{top:0;bottom:0;height:100dvh}
+.aidock__head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#0ab136;color:#fff;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;font-size:13px}
+.aidock--full .aidock__head{padding-top:calc(11px + var(--sb,0px) + env(safe-area-inset-top))}
+.aidock__title{flex:1;font-weight:700;font-size:15px;display:flex;align-items:center}
+.aidock__head button{color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:12px;padding:2px 10px;font-size:12px}
+.aidock__head #aiClose{border:0;font-size:24px;line-height:1;padding:0 4px}
+.aidock__body{flex:1;min-height:0;display:flex}
+body.ai-open .sj-flow{padding-bottom:56dvh}
+.aichat{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;background:#f4f6f5}
+.aichat__log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex}.msg--me{justify-content:flex-end}
+.msg__body{max-width:86%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.6;word-break:break-word;color:#222}
+.msg--ai .msg__body{background:#fff;border:1px solid #e3e3e3;border-top-left-radius:3px}
+.msg--me .msg__body{background:#0ab136;color:#fff;border-top-right-radius:3px}
+.msg__li{display:block;padding-left:1em;text-indent:-1em}.msg__li::before{content:"・"}
+.msg__typing{display:flex;gap:5px;padding:12px 14px}
+.msg__typing i{width:7px;height:7px;border-radius:50%;background:#9bb;animation:ai-bl 1s infinite}
+.msg__typing i:nth-child(2){animation-delay:.15s}.msg__typing i:nth-child(3){animation-delay:.3s}
+@keyframes ai-bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.aichat__sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.aichat__sugg[hidden]{display:none}
+.chipbtn{border:1px solid #0ab136;color:#08872a;background:#fff;border-radius:16px;padding:5px 11px;font-size:12.5px}
+.aichat__form{display:flex;gap:8px;padding:8px 12px;background:#fff;border-top:1px solid #e3e3e3;align-items:flex-end}
+.aichat__input{flex:1;resize:none;border:1px solid #d9d9d9;border-radius:18px;padding:9px 14px;font:inherit;font-size:16px;max-height:96px;outline:none;color:#222}
+.aichat__input:focus{border-color:#0ab136}
+.aichat__send{width:40px;height:40px;border-radius:50%;background:#0ab136;color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.aichat__legal{margin:0;padding:0 12px calc(8px + env(safe-area-inset-bottom));font-size:10.5px;color:#888;background:#fff}
